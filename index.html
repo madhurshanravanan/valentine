@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Will You Be My Valentine?</title>
+
+<style>
+:root{
+  --purple1:#f3e8ff;
+  --purple2:#e9d5ff;
+  --deepPurple:#9333ea;
+  --card:#ffffffdd;
+  --shadow: 0 20px 45px rgba(0,0,0,.15);
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+  font-family: system-ui, -apple-system, sans-serif;
+  background:
+    radial-gradient(circle at 20% 20%, var(--purple1), transparent 60%),
+    radial-gradient(circle at 80% 70%, var(--purple2), transparent 60%),
+    linear-gradient(135deg, #ffffff, #f5e9ff);
+  overflow:hidden;
+}
+
+/* 💜 Floating hearts */
+.hearts{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+}
+.heart{
+  position:absolute;
+  animation: floatUp linear infinite;
+  filter: drop-shadow(0 8px 10px rgba(0,0,0,.12));
+}
+@keyframes floatUp{
+  from{ transform: translateY(20vh) scale(0.8); opacity:0;}
+  10%{ opacity:0.95;}
+  to{ transform: translateY(-120vh) scale(1.2); opacity:0;}
+}
+
+/* 🌌 Glitter trail */
+#glitterCanvas{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:1;
+}
+
+/* 💋 Smooth kiss background (lightweight + behind card) */
+.kiss-bg{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:1; /* behind card, above hearts */
+  overflow:hidden;
+  opacity:.45;
+}
+.kiss-bg .k{
+  position:absolute;
+  font-size:26px;
+  will-change: transform, opacity;
+  animation: kissFloat linear infinite;
+  filter: drop-shadow(0 10px 10px rgba(0,0,0,.10));
+}
+@keyframes kissFloat{
+  0%   { transform: translateY(110vh) translateX(0) rotate(0deg) scale(.9); opacity:0; }
+  10%  { opacity:1; }
+  90%  { opacity:1; }
+  100% { transform: translateY(-140vh) translateX(50px) rotate(20deg) scale(1.2); opacity:0; }
+}
+
+/* When YES clicked, kisses get a bit more lively (still smooth) */
+.kiss-bg.party{
+  opacity:.65;
+}
+.kiss-bg.party .k{
+  animation-duration: calc(var(--dur) * .75);
+  font-size: 30px;
+}
+
+/* Card */
+.card{
+  width:min(680px,92vw);
+  background:var(--card);
+  border-radius:28px;
+  padding:30px 22px 22px;
+  text-align:center;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(10px);
+  border:1px solid rgba(147,51,234,.25);
+  position:relative;
+  z-index:3;
+}
+
+h1{
+  margin:0 0 10px;
+  font-size:28px;
+  color:var(--deepPurple);
+}
+.subtitle{
+  margin:0 0 14px;
+  opacity:0.82;
+}
+
+.small-note{
+  margin:10px 0 0;
+  font-size:12px;
+  opacity:.65;
+}
+
+/* Images */
+.cute-row{
+  display:flex;
+  justify-content:center;
+  gap:16px;
+  margin:18px 0 18px;
+  flex-wrap:wrap;
+}
+.blob{
+  width:128px;
+  height:128px;
+  border-radius:26px;
+  background:linear-gradient(135deg, #ede9fe, #ddd6fe);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 10px 20px rgba(0,0,0,.1);
+  border:1px solid rgba(147,51,234,.18);
+  overflow:hidden;
+  position:relative;
+}
+
+/* Zoom-out dance */
+.cute-img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  transform-origin:center;
+  animation: zoomDance 2.8s ease-in-out infinite;
+  filter: saturate(1.05) contrast(1.05);
+}
+.blob:nth-child(1) .cute-img{ animation-delay: 0s; }
+.blob:nth-child(2) .cute-img{ animation-delay: .25s; }
+.blob:nth-child(3) .cute-img{ animation-delay: .5s; }
+
+@keyframes zoomDance{
+  0%   { transform: scale(1.10) rotate(-2deg) translateY(1px); }
+  20%  { transform: scale(1.00) rotate(2deg)  translateY(-1px); }
+  45%  { transform: scale(1.06) rotate(-1deg) translateY(1px); }
+  70%  { transform: scale(0.98) rotate(2deg)  translateY(-2px); }
+  100% { transform: scale(1.10) rotate(-2deg) translateY(1px); }
+}
+
+/* Buttons */
+.btn-area{
+  position:relative;
+  height:110px;
+  margin-top:10px;
+}
+button{
+  padding:12px 22px;
+  border-radius:999px;
+  border:none;
+  font-weight:900;
+  font-size:16px;
+  cursor:pointer;
+  transition: transform .15s ease, opacity .15s ease;
+  box-shadow:0 10px 18px rgba(0,0,0,.15);
+  -webkit-tap-highlight-color: transparent;
+}
+#yesBtn{
+  background:linear-gradient(135deg,#a855f7,#9333ea);
+  color:white;
+}
+#yesBtn:hover{ transform: scale(1.05); }
+
+#noBtn{
+  position:absolute;
+  left:60%;
+  top:0;
+  background:white;
+  color:#444;
+  border:1px solid rgba(0,0,0,.08);
+}
+
+/* Teasing text */
+.tease{
+  min-height:24px;
+  margin-top:10px;
+  font-weight:900;
+  color:#6b21a8;
+  opacity:0;
+  transform: translateY(6px);
+  transition: opacity .2s ease, transform .2s ease;
+}
+.tease.show{
+  opacity:1;
+  transform: translateY(0);
+}
+
+/* Secret message */
+.msg{
+  display:none;
+  margin-top:18px;
+  padding:16px;
+  border-radius:20px;
+  background:rgba(147,51,234,.10);
+  border:1px dashed rgba(147,51,234,.5);
+  overflow:hidden;
+}
+.msg.reveal{
+  display:block;
+  animation: popIn .55s ease forwards;
+}
+@keyframes popIn{
+  from{ opacity:0; transform: translateY(10px) scale(.98); }
+  to{ opacity:1; transform: translateY(0) scale(1); }
+}
+.msg h2{
+  margin:0 0 6px;
+  color:var(--deepPurple);
+}
+#secret{
+  margin:0;
+  line-height:1.45;
+  font-size:16px;
+  opacity:0;
+  animation: fadeUp .7s ease .35s forwards;
+}
+@keyframes fadeUp{
+  from{ opacity:0; transform: translateY(8px); }
+  to{ opacity:1; transform: translateY(0); }
+}
+
+/* Confetti */
+.confetti{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  display:none;
+  z-index:4;
+}
+.confetti span{
+  position:absolute;
+  top:-10px;
+  width:8px;
+  height:16px;
+  border-radius:4px;
+  animation: confettiFall linear forwards;
+}
+@keyframes confettiFall{
+  to{ transform: translateY(110vh) rotate(360deg); }
+}
+
+/* tiny music hint only if blocked */
+.musicHint{
+  position:fixed;
+  bottom:14px;
+  right:14px;
+  z-index:6;
+  padding:10px 12px;
+  border-radius:16px;
+  background: rgba(255,255,255,.82);
+  border:1px solid rgba(147,51,234,.22);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 16px 30px rgba(0,0,0,.14);
+  font-size:12px;
+  font-weight:800;
+  color:#6b21a8;
+  display:none;
+}
+</style>
+</head>
+
+<body>
+<div class="hearts" id="hearts"></div>
+<canvas id="glitterCanvas"></canvas>
+<div class="kiss-bg" id="kissBg"></div>
+<div class="confetti" id="confetti"></div>
+<div class="musicHint" id="musicHint">🔈 Tap anywhere for music</div>
+
+<audio id="bgMusic" src="audio.mp3" loop preload="auto"></audio>
+<audio id="heartbeat" src="heartbeat.mp3" preload="auto"></audio>
+
+<div class="card">
+  <h1>Will you be my Valentine? 💜</h1>
+  <p class="subtitle">Choose carefully… the “No” button is shy 😏</p>
+
+  <div class="cute-row">
+    <div class="blob"><img src="fig1.jpeg" class="cute-img" alt="fig1" /></div>
+    <div class="blob"><img src="fig2.jpeg" class="cute-img" alt="fig2" /></div>
+    <div class="blob"><img src="fig3.jpeg" class="cute-img" alt="fig3" /></div>
+  </div>
+
+  <div class="btn-area" id="btnArea">
+    <button id="yesBtn">Yes 💖</button>
+    <button id="noBtn">No 🙈</button>
+  </div>
+
+  <div class="tease" id="teaseText">😳</div>
+
+  <div class="msg" id="msg">
+    <h2>Yaaay!! 💜✨</h2>
+    <p id="secret">
+      Okayyy… you are my Valentine 😘💜 Love you buttuuu! 😚😚😚<br>
+      Happiest birthday my love 🎂👑✨ My cute pretty little princess 💕<br>
+      My buttu 😭💜 Love • Laugh • Loveeeee 🤭💞
+    </p>
+  </div>
+
+  <p class="small-note">If images don’t show, check exact names: fig1.jpeg fig2.jpeg fig3.jpeg in same folder.</p>
+</div>
+
+<script>
+/* ---------------- Hearts background ---------------- */
+const hearts = document.getElementById("hearts");
+const heartSymbols = ["💜","💜","💜","💟","💖","💗","💞","💕","✨","🌸"];
+
+function createHeart(){
+  const h = document.createElement("div");
+  h.className="heart";
+  h.textContent=heartSymbols[Math.floor(Math.random()*heartSymbols.length)];
+  h.style.left=Math.random()*100+"vw";
+  h.style.fontSize=(18+Math.random()*28)+"px";
+  h.style.animationDuration=(5+Math.random()*7)+"s";
+  h.style.opacity = (0.55 + Math.random()*0.45).toFixed(2);
+  hearts.appendChild(h);
+  setTimeout(()=>h.remove(),13000);
+}
+setInterval(createHeart,120);
+for(let i=0;i<18;i++) setTimeout(createHeart, i*120);
+
+/* ---------------- Smooth kiss background (no lag) ---------------- */
+const kissBg = document.getElementById("kissBg");
+const kissSet = ["😘","😚","💋","💜","💞","💕","✨","😍","🥰"];
+
+function seedKisses(count){
+  kissBg.innerHTML = "";
+  for(let i=0;i<count;i++){
+    const k = document.createElement("div");
+    k.className = "k";
+    k.textContent = kissSet[Math.floor(Math.random()*kissSet.length)];
+    const left = Math.random()*100;
+    const delay = Math.random()*6;
+    const dur = 8 + Math.random()*8; // slower & smooth
+    const size = 18 + Math.random()*18;
+
+    k.style.left = left + "vw";
+    k.style.setProperty("--dur", dur + "s");
+    k.style.animationDuration = dur + "s";
+    k.style.animationDelay = (-delay) + "s"; // already in motion
+    k.style.fontSize = size + "px";
+    k.style.top = (Math.random()*100) + "vh";
+    kissBg.appendChild(k);
+  }
+}
+seedKisses(36); // smooth background amount
+
+/* ---------------- Music: try autoplay; if blocked, start on first tap anywhere ---------------- */
+const bgMusic = document.getElementById("bgMusic");
+const musicHint = document.getElementById("musicHint");
+let musicReady = false;
+
+async function tryPlayMusic(){
+  if(musicReady) return;
+  try{
+    bgMusic.volume = 0.55;
+    await bgMusic.play();
+    musicReady = true;
+    musicHint.style.display = "none";
+  }catch(e){
+    // Autoplay blocked: show hint, then start on first user gesture.
+    musicHint.style.display = "block";
+  }
+}
+tryPlayMusic();
+
+window.addEventListener("pointerdown", async () => {
+  await tryPlayMusic();
+}, { passive:true });
+
+/* ---------------- Glitter trail ---------------- */
+const canvas = document.getElementById("glitterCanvas");
+const ctx = canvas.getContext("2d");
+
+function resizeCanvas(){
+  ctx.setTransform(1,0,0,1,0,0);
+  canvas.width = window.innerWidth * devicePixelRatio;
+  canvas.height = window.innerHeight * devicePixelRatio;
+  canvas.style.width = window.innerWidth + "px";
+  canvas.style.height = window.innerHeight + "px";
+  ctx.scale(devicePixelRatio, devicePixelRatio);
+}
+resizeCanvas();
+window.addEventListener("resize", resizeCanvas);
+
+const sparkles = [];
+function addSparkle(x,y){
+  for(let i=0;i<3;i++){
+    sparkles.push({
+      x, y,
+      vx: (Math.random()*2-1)*0.8,
+      vy: (Math.random()*2-1)*0.8,
+      r: 1.2 + Math.random()*2.2,
+      life: 16 + Math.random()*18
+    });
+  }
+}
+function animateSparkles(){
+  ctx.clearRect(0,0,window.innerWidth, window.innerHeight);
+  for(let i=sparkles.length-1;i>=0;i--){
+    const s = sparkles[i];
+    s.x += s.vx;
+    s.y += s.vy;
+    s.vy += 0.02;
+    s.life -= 1;
+    const a = Math.max(0, s.life/34);
+
+    ctx.globalAlpha = a;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+    ctx.fillStyle = "rgba(255,255,255,1)";
+    ctx.fill();
+
+    ctx.globalAlpha = a * 0.55;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r*1.8, 0, Math.PI*2);
+    ctx.fillStyle = "rgba(168,85,247,1)";
+    ctx.fill();
+
+    if(s.life <= 0) sparkles.splice(i,1);
+  }
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(animateSparkles);
+}
+animateSparkles();
+window.addEventListener("pointermove", (e) => addSparkle(e.clientX, e.clientY), { passive:true });
+
+/* ---------------- No button dodge (mobile optimized) ---------------- */
+const noBtn = document.getElementById("noBtn");
+const yesBtn = document.getElementById("yesBtn");
+const btnArea = document.getElementById("btnArea");
+const teaseText = document.getElementById("teaseText");
+const heartbeat = document.getElementById("heartbeat");
+
+function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+
+function moveNoButtonAway(px, py){
+  const area = btnArea.getBoundingClientRect();
+  const btn = noBtn.getBoundingClientRect();
+
+  const bx = btn.left + btn.width/2;
+  const by = btn.top + btn.height/2;
+
+  const dx = bx - px;
+  const dy = by - py;
+  const mag = Math.max(1, Math.hypot(dx, dy));
+
+  const step = 150;
+  let nx = bx + (dx/mag)*step + (Math.random()*34 - 17);
+  let ny = by + (dy/mag)*step + (Math.random()*34 - 17);
+
+  const minLeft = 0;
+  const maxLeft = area.width - btn.width;
+  const minTop  = 0;
+  const maxTop  = area.height - btn.height;
+
+  const currentLeft = (btn.left - area.left);
+  const currentTop  = (btn.top - area.top);
+
+  let newLeft = currentLeft + (nx - bx);
+  let newTop  = currentTop  + (ny - by);
+
+  newLeft = clamp(newLeft, minLeft, maxLeft);
+  newTop  = clamp(newTop,  minTop,  maxTop);
+
+  noBtn.style.left = newLeft + "px";
+  noBtn.style.top  = newTop + "px";
+}
+
+function pointerClose(x,y){
+  const btn = noBtn.getBoundingClientRect();
+  const cx = btn.left + btn.width/2;
+  const cy = btn.top + btn.height/2;
+  const dist = Math.hypot(cx - x, cy - y);
+  if(dist < 145) moveNoButtonAway(x,y);
+}
+
+window.addEventListener("mousemove", (e) => pointerClose(e.clientX, e.clientY), { passive:true });
+window.addEventListener("touchmove", (e) => {
+  if(!e.touches || !e.touches.length) return;
+  const t = e.touches[0];
+  pointerClose(t.clientX, t.clientY);
+}, { passive:true });
+
+/* heartbeat when close (rate limited) */
+let lastBeat = 0;
+function maybeBeat(now){
+  if(now - lastBeat < 520) return;
+  lastBeat = now;
+  try{
+    heartbeat.currentTime = 0;
+    heartbeat.volume = 0.9;
+    heartbeat.play().catch(()=>{});
+  }catch(_){}
+}
+window.addEventListener("mousemove", (e) => {
+  const btn = noBtn.getBoundingClientRect();
+  const cx = btn.left + btn.width/2;
+  const cy = btn.top + btn.height/2;
+  const dist = Math.hypot(cx - e.clientX, cy - e.clientY);
+  if(dist < 175) maybeBeat(performance.now());
+}, { passive:true });
+
+/* Teasing text */
+const teases = ["Are you sure? 😳","Nopeee~ 💜","Try again 😏","Come onnn 🙈","You can’t catch me 😜"];
+function showTease(){
+  teaseText.textContent = teases[Math.floor(Math.random()*teases.length)];
+  teaseText.classList.add("show");
+  clearTimeout(showTease._t);
+  showTease._t = setTimeout(() => teaseText.classList.remove("show"), 900);
+}
+noBtn.addEventListener("click", (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  showTease();
+});
+
+/* ---------------- Confetti ---------------- */
+const msg = document.getElementById("msg");
+const confetti = document.getElementById("confetti");
+
+function burstConfetti(){
+  confetti.style.display = "block";
+  confetti.innerHTML = "";
+  const pieces = 120;
+  for(let i=0;i<pieces;i++){
+    const s=document.createElement("span");
+    s.style.left=Math.random()*100+"vw";
+    s.style.background=`hsl(${Math.random()*360},70%,60%)`;
+    s.style.animationDuration=(2.2+Math.random()*1.8)+"s";
+    s.style.opacity = 0.9;
+    confetti.appendChild(s);
+  }
+  setTimeout(()=>{
+    confetti.style.display="none";
+    confetti.innerHTML="";
+  }, 3200);
+}
+
+/* ---------------- YES click: reveal + confetti + smoother kiss party (background only) ---------------- */
+yesBtn.addEventListener("click", () => {
+  msg.classList.add("reveal");
+  burstConfetti();
+
+  // Make kisses more fun but still smooth (no massive spawning)
+  kissBg.classList.add("party");
+  seedKisses(52); // slightly more, still light
+
+  noBtn.style.display = "none";
+  yesBtn.textContent = "Yay! 💜";
+  yesBtn.disabled = true;
+  yesBtn.style.cursor = "default";
+  yesBtn.style.opacity = ".92";
+});
+
+/* Helpful console hint if images missing */
+document.querySelectorAll("img").forEach(img=>{
+  img.addEventListener("error", () => {
+    console.warn("Image not found:", img.getAttribute("src"),
+      "Check filename (case-sensitive) + same folder as HTML.");
+  });
+});
+</script>
+
+</body>
+</html>
